@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Studio — Minimalist AI Workspace</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f7f7f8; --surface-2: #efefef; --border: #e5e5ea;
+    --text: #111113; --muted: #6e6e77; --accent: #111113; --accent-fg: #ffffff;
+    --code-bg: #f2f2f5; --ok: #16a34a; --err: #dc2626;
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0c0c0e; --surface: #16161a; --surface-2: #202026; --border: #27272f;
+    --text: #f4f4f6; --muted: #8e8e9a; --accent: #f4f4f6; --accent-fg: #0c0c0e;
+    --code-bg: #1c1c21;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100dvh; max-width: 900px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  button.btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  button.btn:active { background: var(--surface-2); }
+  button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 14px; gap: 16px; }
+  .tab {
+    padding: 9px 2px; font-size: 13px; font-weight: 500; color: var(--muted);
+    border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .view.active { display: flex; }
+
+  #feed { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.52; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-fg); border-bottom-right-radius: 4px; }
+  .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; width: 100%; max-width: 100%; }
+  .msg pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px; overflow-x: auto; font-family: var(--mono); font-size: 12px; margin: 8px 0; position: relative; }
+  .msg code { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+  .msg pre code { background: none; padding: 0; }
+  .empty { margin: auto; text-align: center; max-width: 320px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .empty h2 { color: var(--text); font-size: 17px; margin-bottom: 6px; }
+
+  .composer { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  select, input.inp {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 9px; padding: 7px 9px; font-size: 12.5px; font-family: var(--font); outline: none;
+  }
+  .row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: var(--font);
+    resize: none; min-height: 44px; max-height: 150px; outline: none;
+  }
+  textarea:focus, input.inp:focus { border-color: var(--text); }
+  button.send { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 12px; height: 44px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+  button.send.stop { background: var(--err); color: #fff; }
+
+  .scroll-pane { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .prov-head { display: flex; justify-content: space-between; align-items: center; }
+  .pill { font-size: 11px; font-family: var(--mono); background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="dot"></span><span>Studio</span></div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" onclick="clearChat()">+ New</button>
+      <button class="btn" onclick="toggleTheme()" id="tbtn">Dark</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-t="chat" onclick="tab('chat')">Chat</button>
+    <button class="tab" data-t="providers" onclick="tab('providers')">Providers</button>
+    <button class="tab" data-t="preview" onclick="tab('preview')">3D Preview</button>
+  </div>
+
+  <!-- CHAT VIEW -->
+  <div class="view active" id="v-chat">
+    <div id="feed">
+      <div class="empty">
+        <h2>Standalone AI Studio</h2>
+        No background servers or ports needed. Add any Custom Provider in the <strong>Providers</strong> tab and start building.
+      </div>
+    </div>
+    <div class="composer">
+      <div class="meta">
+        <select id="model-sel" style="max-width:72%;"></select>
+        <span id="status-txt" style="font-family:var(--mono);font-size:11px;color:var(--muted);">Ready</span>
+      </div>
+      <div class="row">
+        <textarea id="prompt" rows="1" placeholder="Ask DeepSeek 4.1 Flash to write Three.js or Python code..."></textarea>
+        <button class="send" id="sbtn" onclick="send()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM PROVIDERS VIEW -->
+  <div class="view" id="v-providers">
+    <div class="scroll-pane">
+      <div class="card">
+        <strong style="font-size:14px;">Add Custom Provider (OpenAI-Compatible)</strong>
+        <input class="inp" id="p-name" placeholder="Provider Name (e.g. OpenRouter, Kilo, Coarena)" />
+        <input class="inp" id="p-url" placeholder="Base URL (e.g. https://openrouter.ai)" />
+        <input class="inp" id="p-key" type="password" placeholder="API Key (leave blank for Kilo free)" />
+        <input class="inp" id="p-models" placeholder="Model IDs comma-separated (e.g. deepseek/deepseek-chat-v3-0324:free)" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="fetchRemoteModels()">Fetch Models</button>
+          <button class="btn primary" onclick="addProvider()">Save Provider</button>
+        </div>
+        <span id="p-msg" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="prov-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 3D PREVIEW VIEW -->
+  <div class="view" id="v-preview">
+    <div style="display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);">
+      <input class="inp" id="purl" value="http://127.0.0.1:5173" style="flex:1;" />
+      <button class="btn" onclick="document.getElementById('pframe').src=document.getElementById('purl').value">Load</button>
+    </div>
+    <iframe id="pframe" style="flex:1;border:none;background:#fff;"></iframe>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_PROVIDERS = [
+    {
+      id: 'kilo',
+      name: 'Kilo Gateway (Free)',
+      url: 'https://kilo.ai',
+      key: '',
+      models: ['kilo-auto/free', 'nvidia/nemotron-3-ultra-550b-a55b:free']
+    },
+    {
+      id: 'openrouter',
+      name: 'OpenRouter',
+      url: 'https://openrouter.ai',
+      key: '',
+      models: ['openrouter/free', 'deepseek/deepseek-v4.1-flash:free']
+    }
+  ];
+
+  let providers = JSON.parse(localStorage.getItem('st_providers') || 'null') || DEFAULT_PROVIDERS;
+  let history = [];
+  let busy = false;
+  let ctrl = null;
+
+  function saveState() {
+    localStorage.setItem('st_providers', JSON.stringify(providers));
+    renderProviders();
+    renderModelDropdown();
+  }
+
+  function toggleTheme() {
+    const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('tbtn').textContent = t === 'light' ? 'Dark' : 'Light';
+  }
+
+  function tab(n) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === n));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + n));
+  }
+
+  function renderModelDropdown() {
+    const sel = document.getElementById('model-sel');
+    const prev = localStorage.getItem('st_sel_model') || '';
+    let html = '';
+    providers.forEach((p, idx) => {
+      p.models.forEach(m => {
+        const val = `${idx}::${m}`;
+        html += `<option value="${val}">${m} — ${p.name}</option>`;
+      });
+    });
+    sel.innerHTML = html || '<option value="">Add a provider first</option>';
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    sel.onchange = () => localStorage.setItem('st_sel_model', sel.value);
+  }
+
+  function renderProviders() {
+    const list = document.getElementById('prov-list');
+    list.innerHTML = providers.map((p, i) => `
+      <div class="card">
+        <div class="prov-head">
+          <strong style="font-size:13.5px;">${p.name}</strong>
+          <button class="btn" style="color:var(--err);" onclick="delProvider(${i})">Delete</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);font-family:var(--mono);">${p.url}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${p.models.map(m => `<span class="pill">${m}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function fetchRemoteModels() {
+    const url = document.getElementById('p-url').value.trim().replace(/\/$/, '');
+    const key = document.getElementById('p-key').value.trim();
+    const msg = document.getElementById('p-msg');
+    if (!url) { msg.textContent = 'Enter Base URL first.'; return; }
+    msg.textContent = 'Fetching models...';
+    try {
+      const h = {};
+      if (key) h['Authorization'] = 'Bearer ' + key;
+      const r = await fetch(url + '/models', { headers: h });
+      const d = await r.json();
+      const ids = (d.data || []).map(x => x.id).slice(0, 15);
+      if (ids.length) {
+        document.getElementById('p-models').value = ids.join(', ');
+        msg.textContent = `Loaded ${ids.length} models! Tap Save Provider.`;
+      } else {
+        msg.textContent = 'No models returned — type Model IDs manually.';
+      }
+    } catch (e) {
+      msg.textContent = 'Fetch failed: ' + e.message;
+    }
+  }
+
+  function addProvider() {
+    const name = document.getElementById('p-name').value.trim();
+    const url = document.getElementById('p-url').value.trim().replace(/\/$/, '');
+    const key = document.getElementById('p-key').value.trim();
+    const models = document.getElementById('p-models').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!name || !url || !models.length) {
+      document.getElementById('p-msg').textContent = 'Fill Name, Base URL, and at least 1 Model ID.';
+      return;
+    }
+    providers.unshift({ id: Date.now().toString(), name, url, key, models });
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-url').value = '';
+    document.getElementById('p-key').value = '';
+    document.getElementById('p-models').value = '';
+    document.getElementById('p-msg').textContent = 'Saved!';
+    saveState();
+    tab('chat');
+  }
+
+  function delProvider(i) {
+    providers.splice(i, 1);
+    saveState();
+  }
+
+  function clearChat() {
+    history = [];
+    document.getElementById('feed').innerHTML = '<div class="empty"><h2>New Chat</h2>Ready for your next prompt.</div>';
+  }
+
+  function fmt(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/```(\w*)\n([\s\(\S\)]*?)```/g, '<pre><code>$2</code></pre>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function addBubble(role, html) {
+    const f = document.getElementById('feed');
+    if (f.querySelector('.empty')) f.innerHTML = '';
+    const d = document.createElement('div');
+    d.className = 'msg ' + role;
+    d.innerHTML = html;
+    f.appendChild(d);
+    f.scrollTop = f.scrollHeight;
+    return d;
+  }
+
+  async function send() {
+    if (busy) { if (ctrl) ctrl.abort(); setBusy(false); return; }
+    const box = document.getElementById('prompt');
+    const txt = box.value.trim();
+    const selVal = document.getElementById('model-sel').value;
+    if (!txt || !selVal) return;
+
+    const [pIdx, ...mParts] = selVal.split('::');
+    const prov = providers[Number(pIdx)];
+    const model = mParts.join('::');
+
+    box.value = '';
+    addBubble('user', fmt(txt));
+    history.push({ role: 'user', content: txt });
+    const ai = addBubble('assistant', '<span style="color:var(--muted)">Streaming...</span>');
+    setBusy(true);
+
+    try {
+      ctrl = new AbortController();
+      const headers = { 'Content-Type': 'application/json' };
+      if (prov.key) headers['Authorization'] = 'Bearer ' + prov.key;
+
+      const res = await fetch(prov.url + '/chat/completions', {
+        method: 'POST',
+        headers,
+        signal: ctrl.signal,
+        body: JSON.stringify({ model, messages: history, stream: true })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const lines = decoder.decode(value, { stream: true }).split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+          try {
+            const chunk = JSON.parse(line.slice(6));
+            const delta = chunk.choices?.[0]?.delta?.content || '';
+            if (delta) {
+              full += delta;
+              ai.innerHTML = fmt(full);
+              document.getElementById('feed').scrollTop = document.getElementById('feed').scrollHeight;
+            }
+          } catch {}
+        }
+      }
+      history.push({ role: 'assistant', content: full });
+    } catch (e) {
+      if (e.name !== 'AbortError') ai.innerHTML = `<span style="color:var(--err)">${e.message}</span>`;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function setBusy(b) {
+    busy = b;
+    const btn = document.getElementById('sbtn');
+    btn.textContent = b ? 'Stop' : 'Send';
+    btn.classList.toggle('stop', b);
+    document.getElementById('status-txt').textContent = b ? 'Generating...' : 'Ready';
+  }
+
+  saveState();
+</script>
+</body>
+</html>
