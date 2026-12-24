@@ -23,16 +23,18 @@
   header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .session-stats { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+  .session-stats b { color: var(--text); font-weight: 600; }
   button.btn {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
     border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
   }
   button.btn:active { background: var(--surface-2); }
   button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 14px; gap: 16px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 14px; gap: 16px; overflow-x: auto; flex-shrink: 0; }
   .tab {
     padding: 9px 2px; font-size: 13px; font-weight: 500; color: var(--muted);
-    border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+    border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer; white-space: nowrap;
   }
   .tab.active { color: var(--text); border-bottom-color: var(--text); }
   .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
@@ -50,10 +52,40 @@
 
   .composer { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
   .meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-  select, input.inp {
+  input.inp {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
     border-radius: 9px; padding: 7px 9px; font-size: 12.5px; font-family: var(--font); outline: none;
   }
+  .model-picker { position: relative; flex: 1; min-width: 0; max-width: 72%; }
+  .model-trigger {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: transparent; border: 1px solid transparent; color: var(--text);
+    border-radius: 10px; padding: 5px 8px; cursor: pointer; text-align: left; font-family: var(--font);
+  }
+  .model-trigger:hover, .model-trigger.open { background: var(--surface); border-color: var(--border); }
+  .model-trigger .chev { color: var(--muted); font-size: 11px; flex-shrink: 0; }
+  .model-text { display: flex; flex-direction: column; min-width: 0; }
+  .model-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model-id { font-size: 10.5px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model-menu {
+    display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 5px; max-height: 260px; overflow-y: auto;
+  }
+  .model-menu.open { display: block; }
+  .model-item {
+    display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px;
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .model-item:hover { background: var(--surface); }
+  .model-item.selected { border-color: var(--text); background: var(--surface); }
+  .model-item .model-text { flex: 1; }
+  .fav-btn {
+    flex-shrink: 0; background: none; border: none; cursor: pointer; font-size: 15px;
+    color: var(--muted); padding: 2px 4px; line-height: 1;
+  }
+  .fav-btn.fav { color: #f5a623; }
+  .model-empty { padding: 10px; font-size: 12px; color: var(--muted); }
   .row { display: flex; gap: 8px; align-items: flex-end; }
   textarea {
     flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
@@ -66,41 +98,170 @@
 
   .scroll-pane { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .prov-head { display: flex; justify-content: space-between; align-items: center; }
+  .prov-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pill { font-size: 11px; font-family: var(--mono); background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; }
+  .ptest { font-size: 11.5px; font-family: var(--mono); color: var(--muted); word-break: break-word; }
+  .ptest:empty { display: none; }
+
+  /* Diagnostics panel */
+  .diag {
+    margin: 8px 14px 0; padding: 8px 10px; border: 1px solid var(--err); border-radius: 10px;
+    background: var(--surface); flex-shrink: 0; max-height: 190px; overflow-y: auto;
+  }
+  .diag.hidden { display: none; }
+  .diag-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--err); }
+  .diag pre { margin-top: 6px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 10.5px; line-height: 1.45; color: var(--text); }
+
+  /* 3D & Video Export */
+  .preview-pane { flex: 1; overflow-y: auto; padding: 12px 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-wrap {
+    position: relative; width: min(100%, 330px); aspect-ratio: 9 / 16; flex-shrink: 0;
+    background: #000; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  }
+  #pframe { width: 100%; height: 100%; border: none; display: block; background: #000; }
+  .hud {
+    position: absolute; top: 8px; left: 8px; right: 8px; padding: 7px 9px; border-radius: 9px;
+    background: rgba(0,0,0,.52); color: #fff; font-family: var(--mono); font-size: 10px; line-height: 1.5;
+    white-space: pre-line; pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .preview-toolbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; }
+  .preview-toolbar .btn.stop { background: var(--err); color: #fff; border-color: var(--err); }
+  #download-link { display: none; text-decoration: none; }
+  .rec-status { font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 14px; text-align: center; }
+  .scene-box { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .scene-box summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text); }
+  .scene-box textarea {
+    width: 100%; min-height: 170px; margin-top: 9px; font-family: var(--mono); font-size: 11.5px;
+    line-height: 1.45; resize: vertical; border-radius: 9px;
+  }
+  .scene-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+  /* Dual-Model Vision Critic Loop */
+  .dual-box {
+    margin: 8px 14px 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; flex-shrink: 0; max-height: 42vh; overflow-y: auto;
+  }
+  .dual-box > summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text); }
+  .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 560px) { .dual-grid { grid-template-columns: 1fr; } }
+  .dual-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .dual-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .dual-col label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+  .dual-box select {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 8px; font-size: 12px; font-family: var(--font); outline: none;
+    width: 100%; min-width: 0;
+  }
+  .dual-box input.inp { width: 100%; padding: 6px 8px; font-size: 11.5px; background: var(--bg); }
+  .dual-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .dual-actions label { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .dual-actions select { width: auto; padding: 5px 7px; }
+  .log-box { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .log-box summary { font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text); }
+  .log-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .critique-status { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .critique-content {
+    margin-top: 6px; max-height: 220px; overflow-y: auto; font-family: var(--mono); font-size: 10.5px;
+    line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--text);
+  }
+  .critique-content:empty { display: none; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand"><span class="dot"></span><span>Studio</span></div>
+    <div>
+      <div class="brand"><span class="dot"></span><span>Studio</span></div>
+      <div class="session-stats">
+        <span>Total sessions: <b id="stat-total">0</b></span>
+        <span>Active: <b id="stat-active">0</b></span>
+        <span>Today: <b id="stat-today">0</b></span>
+      </div>
+    </div>
     <div style="display:flex;gap:6px;">
-      <button class="btn" onclick="clearChat()">+ New</button>
       <button class="btn" onclick="toggleTheme()" id="tbtn">Dark</button>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tab active" data-t="chat" onclick="tab('chat')">Chat</button>
+    <button class="tab active" data-t="chat" onclick="tab('chat')">Agent</button>
     <button class="tab" data-t="providers" onclick="tab('providers')">Providers</button>
-    <button class="tab" data-t="preview" onclick="tab('preview')">3D Preview</button>
+    <button class="tab" data-t="preview" onclick="tab('preview')">3D &amp; Video Export</button>
   </div>
 
-  <!-- CHAT VIEW -->
+  <!-- ERROR DIAGNOSTICS -->
+  <div id="diagBox" class="diag hidden">
+    <div class="diag-head">
+      <strong>Error Diagnostics</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" onclick="clearDiag()">Clear</button>
+        <button class="btn" onclick="toggleDiag()">Hide</button>
+      </div>
+    </div>
+    <pre id="diagContent"></pre>
+  </div>
+
+  <!-- DUAL-MODEL VISION CRITIC CONFIG (visible on Agent & Providers tabs) -->
+  <details class="dual-box" id="dualBox">
+    <summary id="dual-summary">Dual-Model Vision Critic — Auto-Critique: OFF</summary>
+    <div class="dual-grid">
+      <div class="dual-col">
+        <div class="dual-title">Coder</div>
+        <label>Provider
+          <select id="coder-prov" onchange="onProviderChange('coder')"></select>
+        </label>
+        <label>Model
+          <select id="coder-model" onchange="onModelChange('coder')"></select>
+        </label>
+        <input class="inp" id="coder-custom" placeholder="Custom model ID (optional)" oninput="onCustomInput('coder')" />
+      </div>
+      <div class="dual-col">
+        <div class="dual-title">Critic (Vision)</div>
+        <label>Provider
+          <select id="critic-prov" onchange="onProviderChange('critic')"></select>
+        </label>
+        <label>Model
+          <select id="critic-model" onchange="onModelChange('critic')"></select>
+        </label>
+        <input class="inp" id="critic-custom" placeholder="Custom model ID (optional)" oninput="onCustomInput('critic')" />
+      </div>
+      <div class="dual-actions">
+        <button class="btn" id="auto-crit-btn" onclick="toggleAutoCritique()">Auto-Critique: OFF</button>
+        <label>Max Passes
+          <select id="max-passes" onchange="onMaxPassesChange()">
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <span style="font-size:10.5px;color:var(--muted);font-family:var(--mono);">Custom ID overrides dropdown</span>
+      </div>
+    </div>
+  </details>
+
+  <!-- AGENT VIEW -->
   <div class="view active" id="v-chat">
     <div id="feed">
       <div class="empty">
         <h2>Standalone AI Studio</h2>
-        No background servers or ports needed. Add any Custom Provider in the <strong>Providers</strong> tab and start building.
+        Add any Custom Provider in the <strong>Providers</strong> tab. Ask the Agent for a Three.js 0.160.0 scene and its code is auto-injected into the 9:16 <strong>3D &amp; Video Export</strong> stage.
       </div>
     </div>
     <div class="composer">
       <div class="meta">
-        <select id="model-sel" style="max-width:72%;"></select>
+        <div class="model-picker" id="model-picker">
+          <button class="model-trigger" id="model-trigger" onclick="toggleModelMenu(event)">
+            <span class="model-text">
+              <span class="model-name" id="mt-name">Add a provider first</span>
+              <span class="model-id" id="mt-id"></span>
+            </span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="model-menu" id="model-menu"></div>
+        </div>
         <span id="status-txt" style="font-family:var(--mono);font-size:11px;color:var(--muted);">Ready</span>
       </div>
       <div class="row">
-        <textarea id="prompt" rows="1" placeholder="Ask DeepSeek 4.1 Flash to write Three.js or Python code..."></textarea>
+        <textarea id="prompt" rows="1" placeholder="Ask for a Three.js scene..."></textarea>
         <button class="send" id="sbtn" onclick="send()">Send</button>
       </div>
     </div>
@@ -125,13 +286,39 @@
     </div>
   </div>
 
-  <!-- 3D PREVIEW VIEW -->
+  <!-- 3D & VIDEO EXPORT VIEW -->
   <div class="view" id="v-preview">
-    <div style="display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);">
-      <input class="inp" id="purl" value="http://127.0.0.1:5173" style="flex:1;" />
-      <button class="btn" onclick="document.getElementById('pframe').src=document.getElementById('purl').value">Load</button>
+    <div class="preview-pane">
+      <div class="stage-wrap">
+        <iframe id="pframe" allow="clipboard-write" title="3D Stage"></iframe>
+        <div class="hud" id="hud">camera.position (0.00, 2.40, 5.50)
+controls.target (0.00, 0.00, 0.00)</div>
+      </div>
+      <div class="preview-toolbar">
+        <button class="btn" id="orbit-btn" onclick="toggleOrbit()">Orbit Mode: OFF</button>
+        <button class="btn" onclick="copyCoordsToPrompt()">Copy Coords to Prompt</button>
+        <button class="btn" id="rec-btn" onclick="toggleRecording()">● Record 30fps</button>
+        <a class="btn" id="download-link" href="#" download>⬇ Download Video</a>
+        <button class="btn" id="run-vision-btn" onclick="runVisionCheckManual()">Run Vision Check (1x)</button>
+      </div>
+      <div class="rec-status" id="rec-status"></div>
+      <details class="log-box" id="critiqueLog">
+        <summary>Critique Log</summary>
+        <div class="log-bar">
+          <span class="critique-status" id="critique-status">Idle</span>
+          <button class="btn" id="critique-stop-btn" onclick="stopCritique()" disabled>■ Stop</button>
+        </div>
+        <div class="critique-content" id="critique-content"></div>
+      </details>
+      <details class="scene-box" id="sceneDetails">
+        <summary>Scene Code (auto-injected by Agent)</summary>
+        <textarea id="scene-code" spellcheck="false"></textarea>
+        <div class="scene-actions">
+          <button class="btn primary" onclick="applySceneCode()">Apply Scene</button>
+          <button class="btn" onclick="loadDefaultScene()">Reset Default</button>
+        </div>
+      </details>
     </div>
-    <iframe id="pframe" style="flex:1;border:none;background:#fff;"></iframe>
   </div>
 </div>
 
@@ -153,17 +340,216 @@
     }
   ];
 
+  const SYSTEM_PROMPT = [
+    'You are an expert Three.js 0.160.0 creative coding agent inside a mobile-first 9:16 studio.',
+    'Reply with a short explanation and ONE ```js code block containing only the scene code.',
+    'The host already creates and exposes these globals: THREE, scene, camera (PerspectiveCamera, 9:16), renderer (WebGLRenderer with preserveDrawingBuffer: true), WIDTH (540), HEIGHT (960).',
+    'Do NOT create a new renderer, scene, camera, import map or animation loop.',
+    'You MUST keep window.camera = camera; window.renderer = renderer; exposed (assign them before the scene code ends).',
+    'You may define window.update = (t, dt) => { ... }; the host calls it every frame before rendering.',
+    'Use only procedural Three.js geometry, lights and materials — no external textures, models or assets.',
+    'Compose for a vertical 9:16 frame: set camera.position and call camera.lookAt(target), add lights, and animate with window.update.'
+  ].join('\n');
+
+  const CRITIC_SYSTEM_PROMPT = [
+    'You are a strict Vision Critic for a Three.js 0.160.0 9:16 vertical 3D scene.',
+    'Inspect the attached screenshot(s) and the scene layout JSON (named objects, world positions, bounding boxes, camera). Compare against the original user prompt.',
+    'Output ONLY a concise bulleted list of visual/layout mismatches: floating objects, clipping, wrong scale, misalignment, collisions, framing/camera issues, lighting problems.',
+    'Each bullet MUST include the exact coordinate/rotation/scale/color fix, e.g. "Move knot to y=1.15" or "Set camera.position.set(0,2.4,5.5) and camera.lookAt(0,0.8,0)".',
+    'Do NOT write full HTML, do NOT write code blocks, and do NOT rewrite the scene.',
+    'If there are no meaningful visual issues, reply with exactly: NO ISSUES'
+  ].join('\n');
+
+  const CODER_FIX_PROMPT = [
+    'You are an expert Three.js 0.160.0 coder fixing a 9:16 vertical scene.',
+    'You receive the current self-contained scene HTML and a Critic fix list. Apply ONLY the fixes requested by the Critic (coordinates, rotation, scale, material, camera, lighting). Do not redesign the scene.',
+    'Output ONE complete self-contained Three.js 0.160.0 HTML document in a single ```html code block.',
+    'Use the Three.js 0.160.0 import map (https://unpkg.com/three@0.160.0/build/three.module.js and https://unpkg.com/three@0.160.0/examples/jsm/), WebGLRenderer with preserveDrawingBuffer: true, a 9:16 540x960 stage, and keep window.THREE, window.scene, window.camera, window.renderer exposed.',
+    'Keep the scene code between the markers "// ---- SCENE CODE START ----" and "// ---- SCENE CODE END ----".',
+    'Never redeclare THREE, scene, camera, renderer, WIDTH, HEIGHT, controls, or the host animation loop — edit ONLY the scene code inside the markers. Keep window.update = (t, dt) => {...} for animation. Use procedural geometry/materials only.'
+  ].join('\n');
+
+  const DEFAULT_SCENE_CODE = `scene.background = new THREE.Color(0x0b0b12);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a2a, 2.2);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 3.0);
+keyLight.position.set(3, 5, 4);
+scene.add(keyLight);
+
+const rimLight = new THREE.PointLight(0x7c5cff, 12, 20);
+rimLight.position.set(-2, 2, -2);
+scene.add(rimLight);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(3.4, 64),
+  new THREE.MeshStandardMaterial({ color: 0x1b1b24, roughness: 0.9, metalness: 0.1 })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const knot = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(0.9, 0.28, 140, 20),
+  new THREE.MeshStandardMaterial({ color: 0xff7a45, roughness: 0.25, metalness: 0.65 })
+);
+knot.position.y = 1.15;
+scene.add(knot);
+
+camera.position.set(0, 2.4, 5.5);
+camera.lookAt(0, 0.8, 0);
+
+window.camera = camera;
+window.renderer = renderer;
+
+window.update = (t, dt) => {
+  knot.rotation.y = t * 0.6;
+  knot.rotation.x = Math.sin(t * 0.4) * 0.25;
+  knot.position.y = 1.15 + Math.sin(t * 1.2) * 0.12;
+};`;
+
   let providers = JSON.parse(localStorage.getItem('st_providers') || 'null') || DEFAULT_PROVIDERS;
   let history = [];
   let busy = false;
   let ctrl = null;
+  let favorites = JSON.parse(localStorage.getItem('st_fav_models') || '[]');
+  let coderSel = readJSON('st_coder', null);
+  let criticSel = readJSON('st_critic', null);
+  let autoCritiqueOn = localStorage.getItem('st_auto_critique') === '1';
+  let maxPasses = Number(localStorage.getItem('st_max_passes') || '1') === 2 ? 2 : 1;
+  let lastUserPrompt = '';
+  let critiqueRunning = false;
+  let critiqueAbort = null;
+  let critiqueStopRequested = false;
 
-  function saveState() {
-    localStorage.setItem('st_providers', JSON.stringify(providers));
-    renderProviders();
-    renderModelDropdown();
+  function readJSON(key, fallback) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      return v == null ? fallback : v;
+    } catch { return fallback; }
   }
 
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ---------------- Session stats ---------------- */
+  function renderSessions() {
+    const key = 'st_sessions';
+    const now = new Date();
+    const localDay = d => {
+      const x = new Date(d);
+      return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    };
+    const today = localDay(now);
+    let sessions = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(sessions)) sessions = [];
+    sessions.push(now.toISOString());
+    localStorage.setItem(key, JSON.stringify(sessions));
+    document.getElementById('stat-total').textContent = sessions.length;
+    document.getElementById('stat-active').textContent = 1;
+    document.getElementById('stat-today').textContent = sessions.filter(s => localDay(s) === today).length;
+  }
+
+  /* ---------------- Error diagnostics ---------------- */
+  let diagLog = [];
+
+  function showDiag(info) {
+    const ts = info.ts || new Date().toLocaleString();
+    const lines = [];
+    lines.push(`[${ts}] ${info.method || 'GET'} ${info.url || '(unknown endpoint)'}`);
+    lines.push(`Latency: ${info.ms != null ? info.ms + ' ms' : 'n/a'} | Status: ${info.status != null ? info.status + (info.statusText ? ' ' + info.statusText : '') : 'N/A'}`);
+    const hints = [];
+    if (info.errorType === 'network') {
+      hints.push('Network/CORS failure: the provider must send Access-Control-Allow-Origin for this page. Check the URL, connection and API key.');
+      if (location.protocol === 'https:' && /^http:\/\//i.test(info.url || '')) {
+        hints.push('HTTPS page calling an HTTP endpoint: Chrome blocks mixed content. Use an https:// URL.');
+      }
+    }
+    if (info.status === 401 || info.status === 403) hints.push('Auth error: check the API key (or whether the provider requires one).');
+    if (info.status === 404) hints.push('Not found: verify the Base URL — this app appends /chat/completions and /models.');
+    if (info.status === 429) hints.push('Rate limit reached: wait a moment or switch model/key.');
+    if (info.status >= 500) hints.push('Provider server error: retry later.');
+    if (info.errorType === 'non-json') hints.push('Non-JSON response: the URL may not be an OpenAI-compatible API, or a proxy returned an HTML error page.');
+    if (info.status >= 400 && /image|vision|multimodal|image_url|content.*array/i.test(String(info.raw || ''))) {
+      hints.push('Vision Critic hint: the selected Critic model may not support image inputs — choose a vision-capable model ID.');
+    }
+    if (info.errorType === 'other' && info.raw) hints.push(String(info.raw));
+    if (hints.length) lines.push('Hints: ' + hints.join(' '));
+    if (info.raw != null && info.raw !== '') {
+      const raw = String(info.raw);
+      lines.push('Response: ' + (raw.length > 800 ? raw.slice(0, 800) + '… [truncated]' : raw));
+    }
+    diagLog.unshift(lines.join('\n'));
+    if (diagLog.length > 8) diagLog.length = 8;
+    document.getElementById('diagContent').textContent = diagLog.join('\n\n' + '─'.repeat(36) + '\n\n');
+    document.getElementById('diagBox').classList.remove('hidden');
+  }
+
+  function clearDiag() {
+    diagLog = [];
+    document.getElementById('diagContent').textContent = '';
+    document.getElementById('diagBox').classList.add('hidden');
+  }
+
+  function toggleDiag() {
+    document.getElementById('diagBox').classList.toggle('hidden');
+  }
+
+  async function diagnosticFetch(url, options = {}, opts = {}) {
+    const started = performance.now();
+    const method = (options.method || 'GET').toUpperCase();
+    let res;
+    try {
+      res = await fetch(url, options);
+    } catch (e) {
+      const ms = Math.round(performance.now() - started);
+      const isAbort = e && e.name === 'AbortError';
+      if (!isAbort) {
+        showDiag({ url, method, ms, errorType: 'network', raw: e && e.message });
+      }
+      const err = new Error(isAbort ? 'Aborted' : 'Network error: ' + (e && e.message));
+      err.name = isAbort ? 'AbortError' : 'DiagError';
+      throw err;
+    }
+
+    const ms = Math.round(performance.now() - started);
+    if (!res.ok) {
+      let body = '';
+      try { body = await res.text(); } catch {}
+      showDiag({ url, method, ms, status: res.status, statusText: res.statusText, errorType: 'http', raw: body });
+      const err = new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
+      err.name = 'DiagError';
+      err.status = res.status;
+      throw err;
+    }
+
+    if (opts.stream) return { res, ms };
+
+    let text = '';
+    try {
+      text = await res.text();
+    } catch (e) {
+      showDiag({ url, method, ms: Math.round(performance.now() - started), status: res.status, statusText: res.statusText, errorType: 'network', raw: e && e.message });
+      const err = new Error('Failed to read response body: ' + (e && e.message));
+      err.name = 'DiagError';
+      throw err;
+    }
+
+    const totalMs = Math.round(performance.now() - started);
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      showDiag({ url, method, ms: totalMs, status: res.status, statusText: res.statusText, errorType: 'non-json', raw: text });
+      const err = new Error('Non-JSON response from provider');
+      err.name = 'DiagError';
+      throw err;
+    }
+    return { res, data, text, ms: totalMs };
+  }
+
+  /* ---------------- Theme / tabs ---------------- */
   function toggleTheme() {
     const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
@@ -173,37 +559,303 @@
   function tab(n) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === n));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + n));
+    closeModelMenu();
+  }
+
+  /* ---------------- Model selectors (Coder + Critic) ---------------- */
+  function saveState() {
+    localStorage.setItem('st_providers', JSON.stringify(providers));
+    ensureCoderCriticDefaults();
+    fillDualSelectors();
+    renderProviders();
+    renderModelDropdown();
+  }
+
+  function getProviderById(id) {
+    return providers.find(p => p.id === id);
+  }
+
+  function saveSelections() {
+    localStorage.setItem('st_coder', JSON.stringify(coderSel));
+    localStorage.setItem('st_critic', JSON.stringify(criticSel));
+    localStorage.setItem('st_auto_critique', autoCritiqueOn ? '1' : '0');
+    localStorage.setItem('st_max_passes', String(maxPasses));
+  }
+
+  function ensureCoderCriticDefaults() {
+    const ids = providers.map(p => p.id);
+    const firstProvider = providers[0];
+
+    if (!coderSel || typeof coderSel !== 'object') {
+      // One-time migration from the old single model picker (st_sel_model = "idx::model").
+      let found = null;
+      const legacy = localStorage.getItem('st_sel_model') || '';
+      if (legacy.includes('::')) {
+        const [i, ...rest] = legacy.split('::');
+        const p = providers[Number(i)];
+        if (p) found = { p, m: rest.join('::') };
+      }
+      if (!found) {
+        const deepseekModels = [];
+        providers.forEach(p => p.models.forEach(m => { if (/deepseek/i.test(m)) deepseekModels.push({ p, m }); }));
+        if (deepseekModels.length) {
+          found = deepseekModels.find(x => x.m === 'deepseek/deepseek-v4.1-flash:free') || deepseekModels[0];
+        } else {
+          const dp = providers.find(p => /deepseek/i.test(p.name || ''));
+          if (dp && dp.models.length) found = { p: dp, m: dp.models[0] };
+        }
+        if (!found && firstProvider) found = { p: firstProvider, m: firstProvider.models[0] || '' };
+      }
+      coderSel = found
+        ? { providerId: found.p.id, model: found.m || '', custom: '' }
+        : { providerId: '', model: '', custom: '' };
+    }
+    if (!ids.includes(coderSel.providerId)) {
+      coderSel = firstProvider
+        ? { providerId: firstProvider.id, model: firstProvider.models[0] || '', custom: '' }
+        : { providerId: '', model: '', custom: '' };
+    }
+
+    const criticDefaultModel = 'nvidia/nemotron-3.5-super-vl:free';
+    if (!criticSel || typeof criticSel !== 'object') {
+      const p = providers.find(x => x.id === 'openrouter' || /openrouter/i.test(x.name || '')) || firstProvider;
+      const inList = p && p.models.includes(criticDefaultModel);
+      criticSel = p
+        ? { providerId: p.id, model: inList ? criticDefaultModel : (p.models[0] || ''), custom: inList ? '' : criticDefaultModel }
+        : { providerId: '', model: '', custom: criticDefaultModel };
+    }
+    if (!ids.includes(criticSel.providerId)) {
+      const p = providers.find(x => x.id === 'openrouter' || /openrouter/i.test(x.name || '')) || firstProvider;
+      criticSel = p
+        ? { providerId: p.id, model: p.models[0] || '', custom: criticDefaultModel }
+        : { providerId: '', model: '', custom: criticDefaultModel };
+    }
+  }
+
+  function resolveTarget(state) {
+    const p = getProviderById(state.providerId) || providers[0];
+    const model = ((state.custom || '').trim()) || state.model;
+    if (!p || !model) return null;
+    return { prov: p, model };
+  }
+
+  function fillProviderOptions(sel, currentId) {
+    sel.innerHTML = providers.length
+      ? providers.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')
+      : '<option value="">No providers</option>';
+    if (providers.some(p => p.id === currentId)) sel.value = currentId;
+    else if (providers.length) sel.value = providers[0].id;
+  }
+
+  function fillModelOptions(which) {
+    const state = which === 'coder' ? coderSel : criticSel;
+    const sel = document.getElementById(which + '-model');
+    const p = getProviderById(state.providerId) || providers[0];
+    const models = p ? p.models.slice() : [];
+    sel.innerHTML = models.length
+      ? models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('')
+      : '<option value="">No models</option>';
+    if (models.includes(state.model)) {
+      sel.value = state.model;
+    } else {
+      state.model = models.length ? models[0] : '';
+      sel.value = state.model;
+      saveSelections();
+    }
+  }
+
+  function updateDualSummary() {
+    const el = document.getElementById('dual-summary');
+    if (!el) return;
+    el.textContent = `Dual-Model Vision Critic — Auto-Critique: ${autoCritiqueOn ? 'ON' : 'OFF'}${critiqueRunning ? ' (running)' : ''}`;
+  }
+
+  function fillDualSelectors() {
+    ensureCoderCriticDefaults();
+    fillProviderOptions(document.getElementById('coder-prov'), coderSel.providerId);
+    fillProviderOptions(document.getElementById('critic-prov'), criticSel.providerId);
+    fillModelOptions('coder');
+    fillModelOptions('critic');
+    document.getElementById('coder-custom').value = coderSel.custom || '';
+    document.getElementById('critic-custom').value = criticSel.custom || '';
+    const ab = document.getElementById('auto-crit-btn');
+    ab.textContent = 'Auto-Critique: ' + (autoCritiqueOn ? 'ON' : 'OFF');
+    ab.classList.toggle('primary', autoCritiqueOn);
+    document.getElementById('max-passes').value = String(maxPasses);
+    updateDualSummary();
+  }
+
+  function onProviderChange(which) {
+    const state = which === 'coder' ? coderSel : criticSel;
+    const pid = document.getElementById(which + '-prov').value;
+    const p = getProviderById(pid);
+    state.providerId = pid;
+    state.model = p && p.models.length ? p.models[0] : '';
+    state.custom = '';
+    document.getElementById(which + '-custom').value = '';
+    saveSelections();
+    fillModelOptions(which);
+    if (which === 'coder') renderModelDropdown();
+  }
+
+  function onModelChange(which) {
+    const state = which === 'coder' ? coderSel : criticSel;
+    state.model = document.getElementById(which + '-model').value;
+    state.custom = '';
+    document.getElementById(which + '-custom').value = '';
+    saveSelections();
+    if (which === 'coder') renderModelDropdown();
+  }
+
+  function onCustomInput(which) {
+    const state = which === 'coder' ? coderSel : criticSel;
+    state.custom = document.getElementById(which + '-custom').value;
+    saveSelections();
+    if (which === 'coder') renderModelDropdown();
+  }
+
+  function toggleAutoCritique() {
+    autoCritiqueOn = !autoCritiqueOn;
+    saveSelections();
+    const ab = document.getElementById('auto-crit-btn');
+    ab.textContent = 'Auto-Critique: ' + (autoCritiqueOn ? 'ON' : 'OFF');
+    ab.classList.toggle('primary', autoCritiqueOn);
+    updateDualSummary();
+  }
+
+  function onMaxPassesChange() {
+    maxPasses = Number(document.getElementById('max-passes').value) === 2 ? 2 : 1;
+    saveSelections();
+  }
+
+  function modelLabel(id, providerName) {
+    let base = id.split('/').pop().split(':')[0];
+    if (!base || base.toLowerCase() === 'free') base = providerName.replace(/\s*\(.*?\)\s*/g, '').trim();
+    base = base.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    if (id.endsWith(':free')) base += ' · Free';
+    return base;
+  }
+
+  function favKey(p, m) { return `${p.id}::${m}`; }
+
+  function toggleFav(key, e) {
+    e.stopPropagation();
+    const i = favorites.indexOf(key);
+    if (i === -1) favorites.push(key); else favorites.splice(i, 1);
+    localStorage.setItem('st_fav_models', JSON.stringify(favorites));
+    renderModelDropdown();
+  }
+
+  function toggleModelMenu(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('model-menu');
+    const trigger = document.getElementById('model-trigger');
+    const open = menu.classList.toggle('open');
+    trigger.classList.toggle('open', open);
+  }
+
+  function closeModelMenu() {
+    document.getElementById('model-menu').classList.remove('open');
+    document.getElementById('model-trigger').classList.remove('open');
+  }
+
+  function selectModel(val) {
+    const [idxStr, ...mParts] = val.split('::');
+    const p = providers[Number(idxStr)];
+    const m = mParts.join('::');
+    if (!p || !m) return;
+    coderSel = { providerId: p.id, model: m, custom: '' };
+    saveSelections();
+    fillDualSelectors();
+    renderModelDropdown();
+    closeModelMenu();
   }
 
   function renderModelDropdown() {
-    const sel = document.getElementById('model-sel');
-    const prev = localStorage.getItem('st_sel_model') || '';
-    let html = '';
+    const menu = document.getElementById('model-menu');
+    const trigger = document.getElementById('model-trigger');
+    const entries = [];
     providers.forEach((p, idx) => {
-      p.models.forEach(m => {
-        const val = `${idx}::${m}`;
-        html += `<option value="${val}">${m} — ${p.name}</option>`;
-      });
+      p.models.forEach(m => entries.push({ p, idx, m, val: `${idx}::${m}` }));
     });
-    sel.innerHTML = html || '<option value="">Add a provider first</option>';
-    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-    sel.onchange = () => localStorage.setItem('st_sel_model', sel.value);
+    const target = resolveTarget(coderSel);
+    trigger.disabled = !target;
+    document.getElementById('mt-name').textContent = target ? modelLabel(target.model, target.prov.name) : 'Add a provider first';
+    document.getElementById('mt-id').textContent = target ? target.model : '';
+
+    if (!entries.length) {
+      menu.innerHTML = '<div class="model-empty">Add a provider first</div>';
+      return;
+    }
+    menu.innerHTML = entries.map(e => {
+      const k = favKey(e.p, e.m);
+      const fav = favorites.includes(k);
+      const selected = target && e.p.id === target.prov.id && e.m === target.model;
+      return `<div class="model-item${selected ? ' selected' : ''}" onclick="selectModel('${e.val.replace(/'/g, "\\'")}')">
+        <span class="model-text">
+          <span class="model-name">${modelLabel(e.m, e.p.name)}</span>
+          <span class="model-id">${e.m}</span>
+        </span>
+        <button class="fav-btn${fav ? ' fav' : ''}" title="${fav ? 'Remove favorite' : 'Add to favorites'}" onclick="toggleFav('${k.replace(/'/g, "\\'")}', event)">${fav ? '★' : '☆'}</button>
+      </div>`;
+    }).join('');
   }
 
+  /* ---------------- Providers ---------------- */
   function renderProviders() {
     const list = document.getElementById('prov-list');
     list.innerHTML = providers.map((p, i) => `
       <div class="card">
         <div class="prov-head">
           <strong style="font-size:13.5px;">${p.name}</strong>
-          <button class="btn" style="color:var(--err);" onclick="delProvider(${i})">Delete</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn" onclick="testProvider(${i})">Test</button>
+            <button class="btn" style="color:var(--err);" onclick="delProvider(${i})">Delete</button>
+          </div>
         </div>
         <div style="font-size:11.5px;color:var(--muted);font-family:var(--mono);">${p.url}</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           ${p.models.map(m => `<span class="pill">${m}</span>`).join('')}
         </div>
+        <div class="ptest" id="ptest-${i}"></div>
       </div>
     `).join('');
+  }
+
+  async function testProvider(i) {
+    const p = providers[i];
+    if (!p) return;
+    const st = document.getElementById('ptest-' + i);
+    const model = p.models[0];
+    if (!model) {
+      if (st) st.textContent = '✗ No model configured for this provider.';
+      return;
+    }
+    if (st) { st.style.color = 'var(--muted)'; st.textContent = 'Testing ' + model + '…'; }
+    const headers = { 'Content-Type': 'application/json' };
+    if (p.key) headers['Authorization'] = 'Bearer ' + p.key;
+    try {
+      const { data, ms } = await diagnosticFetch(p.url + '/chat/completions', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          messages: [{ role: 'user', content: 'Reply with: OK' }],
+          max_tokens: 10,
+          stream: false
+        })
+      }, { timeoutHint: 20000 });
+      const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+      if (st) {
+        st.style.color = 'var(--ok)';
+        st.textContent = `✓ Connected (${ms} ms)${reply ? ' — ' + reply.trim().slice(0, 40) : ''}`;
+      }
+    } catch (e) {
+      if (st) {
+        st.style.color = 'var(--err)';
+        st.textContent = '✗ Failed — see Error Diagnostics above.';
+      }
+    }
   }
 
   async function fetchRemoteModels() {
@@ -215,9 +867,8 @@
     try {
       const h = {};
       if (key) h['Authorization'] = 'Bearer ' + key;
-      const r = await fetch(url + '/models', { headers: h });
-      const d = await r.json();
-      const ids = (d.data || []).map(x => x.id).slice(0, 15);
+      const { data: d } = await diagnosticFetch(url + '/models', { headers: h });
+      const ids = (d && d.data || []).map(x => x.id).slice(0, 15);
       if (ids.length) {
         document.getElementById('p-models').value = ids.join(', ');
         msg.textContent = `Loaded ${ids.length} models! Tap Save Provider.`;
@@ -258,9 +909,10 @@
     document.getElementById('feed').innerHTML = '<div class="empty"><h2>New Chat</h2>Ready for your next prompt.</div>';
   }
 
+  /* ---------------- Chat / Agent ---------------- */
   function fmt(t) {
     return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
-      .replace(/```(\w*)\n([\s\(\S\)]*?)```/g, '<pre><code>$2</code></pre>')
+      .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\n/g, '<br>');
@@ -281,12 +933,13 @@
     if (busy) { if (ctrl) ctrl.abort(); setBusy(false); return; }
     const box = document.getElementById('prompt');
     const txt = box.value.trim();
-    const selVal = document.getElementById('model-sel').value;
-    if (!txt || !selVal) return;
+    const coderTarget = resolveTarget(coderSel);
+    if (!txt || !coderTarget) return;
 
-    const [pIdx, ...mParts] = selVal.split('::');
-    const prov = providers[Number(pIdx)];
-    const model = mParts.join('::');
+    const prov = coderTarget.prov;
+    const model = coderTarget.model;
+    lastUserPrompt = txt;
+    let injectedForCritique = false;
 
     box.value = '';
     addBubble('user', fmt(txt));
@@ -299,28 +952,29 @@
       const headers = { 'Content-Type': 'application/json' };
       if (prov.key) headers['Authorization'] = 'Bearer ' + prov.key;
 
-      const res = await fetch(prov.url + '/chat/completions', {
+      const { res } = await diagnosticFetch(prov.url + '/chat/completions', {
         method: 'POST',
         headers,
         signal: ctrl.signal,
-        body: JSON.stringify({ model, messages: history, stream: true })
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history], stream: true })
+      }, { stream: true });
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let full = '';
+      let buffer = '';
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const lines = decoder.decode(value, { stream: true }).split('\n');
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
         for (const line of lines) {
           if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
           try {
             const chunk = JSON.parse(line.slice(6));
-            const delta = chunk.choices?.[0]?.delta?.content || '';
+            const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content || '';
             if (delta) {
               full += delta;
               ai.innerHTML = fmt(full);
@@ -330,11 +984,54 @@
         }
       }
       history.push({ role: 'assistant', content: full });
+
+      const sceneCode = extractSceneCode(full);
+      if (sceneCode) {
+        injectScene(sceneCode);
+        injectedForCritique = true;
+        const note = document.createElement('div');
+        note.style.cssText = 'font-size:11.5px;color:var(--ok);font-family:var(--mono);margin-top:6px;';
+        note.textContent = '✓ Scene code injected into 3D & Video Export.';
+        ai.appendChild(note);
+        document.getElementById('feed').scrollTop = document.getElementById('feed').scrollHeight;
+      }
     } catch (e) {
-      if (e.name !== 'AbortError') ai.innerHTML = `<span style="color:var(--err)">${e.message}</span>`;
+      if (e.name !== 'AbortError') ai.innerHTML = `<span style="color:var(--err)">${fmt(e.message)}</span>`;
     } finally {
       setBusy(false);
     }
+
+    if (injectedForCritique && autoCritiqueOn) {
+      setTimeout(() => {
+        if (!critiqueRunning) runCritiqueLoop(maxPasses, 'Auto');
+      }, 350);
+    }
+  }
+
+  function cleanSceneCode(code) {
+    return String(code)
+      .replace(/^\s*import\s+\*\s+as\s+THREE\s+from\s+['"]three['"];?\s*$/gm, '')
+      .trim();
+  }
+
+  function extractSceneCode(text) {
+    // Prefer scene code between the host template markers (patched full HTML from Coder).
+    const marker = text.match(/\/\/\s*-*\s*SCENE CODE START\s*-*\s*([\s\S]*?)\/\/\s*-*\s*SCENE CODE END\s*-*/i);
+    if (marker) return cleanSceneCode(marker[1]);
+
+    const blocks = [...text.matchAll(/```(?:js|javascript|html)?\s*\n([\s\S]*?)```/g)].map(m => m[1].trim());
+    const sceneBlocks = blocks.filter(b => /THREE|camera|renderer|scene|geometry|material/i.test(b));
+    let code = sceneBlocks[0];
+    if (!code && /<\s*(!doctype|html|script)/i.test(text)) {
+      const sm = text.match(/<script[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
+      if (sm) code = sm[1];
+    }
+    if (!code) return null;
+    if (/<\s*(!doctype|html|script)/i.test(code)) {
+      const m = code.match(/<script[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
+      if (m) code = m[1];
+    }
+    return cleanSceneCode(code);
   }
 
   function setBusy(b) {
@@ -345,6 +1042,550 @@
     document.getElementById('status-txt').textContent = b ? 'Generating...' : 'Ready';
   }
 
+  /* ---------------- 3D stage + Orbit + coords ---------------- */
+  let orbitOn = false;
+  let lastCoords = { position: { x: 0, y: 2.4, z: 5.5 }, target: { x: 0, y: 0, z: 0 } };
+  let recording = false;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recStream = null;
+  let lastBlobUrl = null;
+
+  function buildSceneDoc(code) {
+    const safeCode = String(code).replace(/<\/script/gi, '<\\/script');
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import * as THREE from 'three';
+
+const WIDTH = 540;
+const HEIGHT = 960;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(WIDTH, HEIGHT, false);
+renderer.domElement.style.width = '100%';
+renderer.domElement.style.height = '100%';
+renderer.domElement.style.touchAction = 'none';
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, WIDTH / HEIGHT, 0.1, 1000);
+camera.position.set(0, 2.4, 5.5);
+camera.lookAt(0, 0, 0);
+
+window.THREE = THREE;
+window.scene = scene;
+window.camera = camera;
+window.renderer = renderer;
+
+// ---- SCENE CODE START ----
+${safeCode}
+// ---- SCENE CODE END ----
+
+window.camera = camera;
+window.renderer = renderer;
+
+let controls = null;
+let orbitEnabled = false;
+
+function sendCoords() {
+  const p = camera.position;
+  const t = controls ? controls.target : new THREE.Vector3(0, 0, 0);
+  window.parent.postMessage({
+    type: 'studio-coords',
+    position: { x: p.x, y: p.y, z: p.z },
+    target: { x: t.x, y: t.y, z: t.z },
+    orbit: orbitEnabled
+  }, '*');
+}
+
+window.addEventListener('message', async (e) => {
+  const d = e.data || {};
+  if (d.type !== 'studio-orbit') return;
+  orbitEnabled = !!d.enabled;
+  if (orbitEnabled && !controls) {
+    try {
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      controls = new OrbitControls(camera, renderer.domElement);
+      window.controls = controls;
+      window.orbitControls = controls;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.enablePan = true;
+      controls.enableZoom = true;
+      controls.target.set(0, 0, 0);
+      controls.update();
+      controls.addEventListener('change', sendCoords);
+    } catch (err) {
+      window.parent.postMessage({ type: 'studio-error', message: 'OrbitControls failed to load: ' + (err && err.message) }, '*');
+    }
+  }
+  if (controls) controls.enabled = orbitEnabled;
+  renderer.domElement.style.touchAction = orbitEnabled ? 'none' : 'auto';
+  sendCoords();
+});
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = now / 1000;
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  if (typeof window.update === 'function') {
+    try { window.update(t, dt); } catch (err) { console.error(err); }
+  }
+  if (controls && controls.enabled) controls.update();
+  renderer.render(scene, camera);
+  if (orbitEnabled) sendCoords();
+}
+requestAnimationFrame(frame);
+sendCoords();
+window.parent.postMessage({ type: 'studio-ready' }, '*');
+</script>
+</body>
+</html>`;
+  }
+
+  function fmtV(v) { return `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`; }
+
+  function updateHud() {
+    document.getElementById('hud').textContent =
+      `camera.position ${fmtV(lastCoords.position)}\ncontrols.target ${fmtV(lastCoords.target)}`;
+  }
+
+  function injectScene(code) {
+    document.getElementById('scene-code').value = code;
+    const frame = document.getElementById('pframe');
+    frame.srcdoc = buildSceneDoc(code);
+  }
+
+  function applySceneCode() {
+    injectScene(document.getElementById('scene-code').value);
+  }
+
+  function loadDefaultScene() {
+    injectScene(DEFAULT_SCENE_CODE);
+  }
+
+  function postOrbit() {
+    const f = document.getElementById('pframe');
+    if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'studio-orbit', enabled: orbitOn }, '*');
+  }
+
+  function toggleOrbit() {
+    orbitOn = !orbitOn;
+    const b = document.getElementById('orbit-btn');
+    b.textContent = 'Orbit Mode: ' + (orbitOn ? 'ON' : 'OFF');
+    b.classList.toggle('primary', orbitOn);
+    postOrbit();
+  }
+
+  function copyCoordsToPrompt() {
+    const p = lastCoords.position, t = lastCoords.target;
+    const f = n => (Math.round(n * 100) / 100).toString();
+    const line = `Set camera.position.set(${f(p.x)}, ${f(p.y)}, ${f(p.z)}) and camera.lookAt(${f(t.x)}, ${f(t.y)}, ${f(t.z)}).`;
+    const box = document.getElementById('prompt');
+    box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + line;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(line).catch(() => {});
+    }
+    tab('chat');
+    box.focus();
+    const st = document.getElementById('status-txt');
+    st.textContent = 'Coords copied';
+    setTimeout(() => { if (!busy) st.textContent = 'Ready'; }, 1500);
+  }
+
+  window.addEventListener('message', (e) => {
+    const f = document.getElementById('pframe');
+    if (!f || e.source !== f.contentWindow) return;
+    const d = e.data || {};
+    if (d.type === 'studio-coords' && d.position && d.target) {
+      lastCoords = { position: d.position, target: d.target };
+      updateHud();
+    } else if (d.type === 'studio-ready') {
+      postOrbit();
+      const f2 = document.getElementById('pframe');
+      if (f2.contentWindow) f2.contentWindow.postMessage({ type: 'studio-orbit', enabled: orbitOn }, '*');
+    } else if (d.type === 'studio-error') {
+      showDiag({ url: 'iframe:three/addons/controls/OrbitControls.js', method: 'IMPORT', ms: null, errorType: 'other', raw: d.message });
+    }
+  });
+
+  /* ---------------- Vision Critic Loop ---------------- */
+  function addCritiqueLog(text) {
+    const el = document.getElementById('critique-content');
+    el.textContent += (el.textContent ? '\n' : '') + text;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setCritiqueUI(running) {
+    const runBtn = document.getElementById('run-vision-btn');
+    const stopBtn = document.getElementById('critique-stop-btn');
+    const status = document.getElementById('critique-status');
+    if (runBtn) runBtn.disabled = running;
+    if (stopBtn) stopBtn.disabled = !running;
+    if (status) status.textContent = running ? 'Running…' : 'Idle';
+    updateDualSummary();
+  }
+
+  function stopCritique() {
+    if (!critiqueRunning) return;
+    critiqueStopRequested = true;
+    if (critiqueAbort) { try { critiqueAbort.abort(); } catch {} }
+    document.getElementById('critique-status').textContent = 'Stopping…';
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function collectSceneLayout(win) {
+    const out = { objectCount: 0, sceneObjects: [] };
+    const scene = win.scene, THREE = win.THREE;
+    if (!scene || !THREE) return out;
+    const cam = win.camera;
+    const controls = win.orbitControls || win.controls;
+    if (cam) {
+      out.camera = {
+        position: [round2(cam.position.x), round2(cam.position.y), round2(cam.position.z)],
+        fov: cam.fov,
+        target: controls && controls.target
+          ? [round2(controls.target.x), round2(controls.target.y), round2(controls.target.z)]
+          : [round2(lastCoords.target.x), round2(lastCoords.target.y), round2(lastCoords.target.z)]
+      };
+    }
+    const counts = {};
+    scene.traverse(o => {
+      if (o === scene) return;
+      if (!(o.isMesh || o.isGroup || o.isLight || o.isSprite || o.isPoints || o.isLine)) return;
+      counts[o.type] = (counts[o.type] || 0) + 1;
+      out.objectCount++;
+      if (out.sceneObjects.length >= 40) return;
+      const name = o.name || `${o.type}#${counts[o.type]}`;
+      const pos = new THREE.Vector3();
+      o.getWorldPosition(pos);
+      const entry = { name, type: o.type, position: [round2(pos.x), round2(pos.y), round2(pos.z)] };
+      if (o.isMesh || o.isPoints || o.isLine || o.isSprite) {
+        try {
+          const box = new THREE.Box3().setFromObject(o);
+          if (!box.isEmpty()) {
+            entry.bbox = {
+              min: [round2(box.min.x), round2(box.min.y), round2(box.min.z)],
+              max: [round2(box.max.x), round2(box.max.y), round2(box.max.z)]
+            };
+          }
+        } catch {}
+      }
+      out.sceneObjects.push(entry);
+    });
+    return out;
+  }
+
+  function captureSnapshots() {
+    const f = document.getElementById('pframe');
+    let win, doc;
+    try {
+      win = f.contentWindow;
+      doc = f.contentDocument;
+    } catch (err) {
+      throw new Error('Cannot access the 3D stage iframe.');
+    }
+    const canvas = doc && doc.querySelector('canvas');
+    if (!canvas || !win.camera || !win.renderer || !win.scene) {
+      throw new Error('3D scene is not ready yet (canvas / camera / renderer missing).');
+    }
+    const jpeg = () => canvas.toDataURL('image/jpeg', 0.7);
+    const shots = [{ label: 'current view', image: jpeg() }];
+    const cam = win.camera, THREE = win.THREE, renderer = win.renderer, scene = win.scene;
+    const controls = win.orbitControls || win.controls;
+    if (THREE && THREE.Vector3) {
+      const target = controls && controls.target
+        ? controls.target.clone()
+        : new THREE.Vector3(lastCoords.target.x, lastCoords.target.y, lastCoords.target.z);
+      const origPos = cam.position.clone();
+      const origQuat = cam.quaternion.clone();
+      const dist = Math.max(1, origPos.distanceTo(target));
+      const setView = (x, y, z) => {
+        cam.position.set(target.x + x, target.y + y, target.z + z);
+        cam.lookAt(target);
+        cam.updateMatrixWorld(true);
+        renderer.render(scene, cam);
+      };
+      try {
+        setView(dist, dist * 0.12, 0.0001);
+        shots.push({ label: 'side view', image: jpeg() });
+        setView(dist * 0.75, dist * 0.65, dist * 0.75);
+        shots.push({ label: 'elevated 3/4 view', image: jpeg() });
+      } finally {
+        cam.position.copy(origPos);
+        cam.quaternion.copy(origQuat);
+        cam.updateMatrixWorld(true);
+        if (controls && controls.target) controls.target.copy(target);
+        try { if (controls && controls.update) controls.update(); } catch {}
+        renderer.render(scene, cam);
+      }
+    }
+    return { shots, layout: collectSceneLayout(win) };
+  }
+
+  function waitForStageReady(timeout = 10000) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const tick = () => {
+        const f = document.getElementById('pframe');
+        try {
+          const w = f.contentWindow;
+          if (w && w.camera && w.renderer && w.scene && f.contentDocument.querySelector('canvas')) {
+            setTimeout(resolve, 250);
+            return;
+          }
+        } catch {}
+        if (performance.now() - start > timeout) { resolve(); return; }
+        setTimeout(tick, 150);
+      };
+      tick();
+    });
+  }
+
+  function authHeaders(p) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (p.key) headers['Authorization'] = 'Bearer ' + p.key;
+    return headers;
+  }
+
+  function isNoIssues(text) {
+    const norm = String(text || '').trim().toUpperCase().replace(/[.!*`]+/g, '');
+    return norm === 'NO ISSUES' || /^NO ISSUES\b/.test(norm);
+  }
+
+  async function callCritic(critic, snap, userPrompt, signal) {
+    const userContent = [
+      {
+        type: 'text',
+        text: `Original user prompt:\n${userPrompt}\n\nScene layout JSON:\n${JSON.stringify(snap.layout)}\n\nAttached screenshots: ${snap.shots.map(s => s.label).join(', ')}.`
+      },
+      ...snap.shots.map(s => ({ type: 'image_url', image_url: { url: s.image } }))
+    ];
+    const { data } = await diagnosticFetch(critic.prov.url + '/chat/completions', {
+      method: 'POST',
+      headers: authHeaders(critic.prov),
+      signal,
+      body: JSON.stringify({
+        model: critic.model,
+        messages: [
+          { role: 'system', content: CRITIC_SYSTEM_PROMPT },
+          { role: 'user', content: userContent }
+        ],
+        max_tokens: 700,
+        temperature: 0.2,
+        stream: false
+      })
+    });
+    const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+    return String((msg && msg.content) || '').trim();
+  }
+
+  async function callCoderFix(coder, layout, criticText, userPrompt, signal) {
+    const currentHtml = buildSceneDoc(document.getElementById('scene-code').value);
+    const userContent = [
+      `Original user prompt:\n${userPrompt}`,
+      `Scene layout JSON:\n${JSON.stringify(layout)}`,
+      `Critic fix list (apply these exact fixes):\n${criticText}`,
+      `Current scene HTML:\n${currentHtml}`,
+      'Return the full updated self-contained Three.js 0.160.0 HTML document in a single ```html code block.'
+    ].join('\n\n');
+    const { data } = await diagnosticFetch(coder.prov.url + '/chat/completions', {
+      method: 'POST',
+      headers: authHeaders(coder.prov),
+      signal,
+      body: JSON.stringify({
+        model: coder.model,
+        messages: [
+          { role: 'system', content: CODER_FIX_PROMPT },
+          { role: 'user', content: userContent }
+        ],
+        max_tokens: 4000,
+        temperature: 0.2,
+        stream: false
+      })
+    });
+    const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+    return String((msg && msg.content) || '').trim();
+  }
+
+  function runVisionCheckManual() {
+    if (critiqueRunning) return;
+    runCritiqueLoop(1, 'Manual');
+  }
+
+  async function runCritiqueLoop(passes, mode) {
+    if (critiqueRunning) return;
+    const coder = resolveTarget(coderSel);
+    const critic = resolveTarget(criticSel);
+    if (!coder || !critic) {
+      showDiag({ url: 'configuration', method: 'CONFIG', ms: 0, errorType: 'other', raw: 'Choose both a Coder and a Critic provider/model in the Dual-Model Vision Critic panel first.' });
+      return;
+    }
+
+    critiqueRunning = true;
+    critiqueStopRequested = false;
+    critiqueAbort = new AbortController();
+    const runPasses = Math.max(1, Number(passes) || 1);
+    document.getElementById('critiqueLog').open = true;
+    setCritiqueUI(true);
+
+    const promptText = lastUserPrompt || document.getElementById('prompt').value.trim() || 'Polish the current 3D scene composition, framing, scale and alignment.';
+    addCritiqueLog(`▶ Vision Critic Loop (${mode})`);
+    addCritiqueLog(`Coder: ${coder.prov.name} / ${coder.model}`);
+    addCritiqueLog(`Critic: ${critic.prov.name} / ${critic.model}`);
+    addCritiqueLog(`Max passes: ${runPasses} | Original prompt: ${promptText.slice(0, 160)}${promptText.length > 160 ? '…' : ''}`);
+
+    let completedPasses = 0;
+    try {
+      await waitForStageReady(5000);
+      for (let pass = 1; pass <= runPasses; pass++) {
+        if (critiqueStopRequested || critiqueAbort.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        addCritiqueLog(`\n── Pass ${pass}/${runPasses} ──`);
+        const snap = captureSnapshots();
+        addCritiqueLog(`Captured ${snap.shots.length} JPEG view(s); layout objects: ${snap.layout.objectCount}.`);
+
+        document.getElementById('critique-status').textContent = `Pass ${pass}/${runPasses} — Critic…`;
+        const criticText = await callCritic(critic, snap, promptText, critiqueAbort.signal);
+        addCritiqueLog(`Critic findings:\n${criticText || '(empty response)'}`);
+
+        if (isNoIssues(criticText)) {
+          addCritiqueLog('✓ Critic replied NO ISSUES — scene approved, stopping.');
+          break;
+        }
+        if (critiqueStopRequested || critiqueAbort.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+        document.getElementById('critique-status').textContent = `Pass ${pass}/${runPasses} — Coder…`;
+        const coderReply = await callCoderFix(coder, snap.layout, criticText, promptText, critiqueAbort.signal);
+        const fixedCode = extractSceneCode(coderReply);
+        if (!fixedCode) throw new Error('Coder did not return usable scene HTML/code.');
+        if (critiqueStopRequested || critiqueAbort.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+        injectScene(fixedCode);
+        completedPasses = pass;
+        addCritiqueLog(`✓ Pass ${pass}/${runPasses}: Coder applied fixes — scene re-injected.`);
+
+        if (pass < runPasses) await waitForStageReady(10000);
+      }
+
+      if (completedPasses >= runPasses) addCritiqueLog(`\n■ Max passes (${runPasses}) reached — loop finished.`);
+      else addCritiqueLog('\n■ Loop finished.');
+    } catch (e) {
+      if (e && (e.name === 'AbortError' || critiqueStopRequested)) {
+        addCritiqueLog('\n■ Stopped by user — loop aborted.');
+      } else {
+        addCritiqueLog(`\n✗ Failed: ${(e && e.message) || e} (see Error Diagnostics if request-related).`);
+        if (!e || e.name !== 'DiagError') {
+          showDiag({ url: 'Vision Critic Loop', method: 'CRITIQUE', ms: null, errorType: 'other', raw: (e && e.message) || String(e) });
+        }
+      }
+    } finally {
+      critiqueRunning = false;
+      critiqueAbort = null;
+      critiqueStopRequested = false;
+      setCritiqueUI(false);
+    }
+  }
+
+  /* ---------------- Video export ---------------- */
+  function updateRecBtn() {
+    const b = document.getElementById('rec-btn');
+    b.textContent = recording ? '■ Stop & Save' : '● Record 30fps';
+    b.classList.toggle('stop', recording);
+  }
+
+  function toggleRecording() {
+    if (recording) {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      return;
+    }
+    const f = document.getElementById('pframe');
+    let canvas = null;
+    try { canvas = f.contentDocument && f.contentDocument.querySelector('canvas'); } catch (err) {}
+    if (!canvas) {
+      showDiag({ url: 'iframe canvas', method: 'CAPTURE', ms: 0, errorType: 'other', raw: 'No canvas found in the 3D stage yet. Wait for the Three.js scene to load (needs internet for the CDN).' });
+      return;
+    }
+    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+      showDiag({ url: 'canvas.captureStream / MediaRecorder', method: 'CAPTURE', ms: 0, errorType: 'other', raw: 'Video export is not supported in this browser.' });
+      return;
+    }
+    let stream;
+    try {
+      stream = canvas.captureStream(30);
+    } catch (err) {
+      showDiag({ url: 'canvas.captureStream(30)', method: 'CAPTURE', ms: 0, errorType: 'other', raw: err && err.message });
+      return;
+    }
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    try {
+      mediaRecorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 })
+        : new MediaRecorder(stream);
+    } catch (err) {
+      stream.getTracks().forEach(t => t.stop());
+      showDiag({ url: 'new MediaRecorder()', method: 'CAPTURE', ms: 0, errorType: 'other', raw: err && err.message });
+      return;
+    }
+    recStream = stream;
+    recChunks = [];
+    mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+    mediaRecorder.onstop = () => {
+      recording = false;
+      updateRecBtn();
+      const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+      if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+      lastBlobUrl = URL.createObjectURL(blob);
+      const dl = document.getElementById('download-link');
+      dl.href = lastBlobUrl;
+      dl.download = 'studio-' + Date.now() + (blob.type.includes('mp4') ? '.mp4' : '.webm');
+      dl.style.display = 'inline-block';
+      document.getElementById('rec-status').textContent = 'Ready to download (' + Math.max(1, Math.round(blob.size / 1024)) + ' KB)';
+      if (recStream) recStream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.onerror = (ev) => {
+      recording = false;
+      updateRecBtn();
+      showDiag({ url: 'MediaRecorder', method: 'CAPTURE', ms: 0, errorType: 'other', raw: ev && ev.error ? ev.error.message : 'Recorder error' });
+    };
+    mediaRecorder.start(100);
+    recording = true;
+    updateRecBtn();
+    document.getElementById('rec-status').textContent = 'Recording…';
+    document.getElementById('download-link').style.display = 'none';
+  }
+
+  /* ---------------- Init ---------------- */
+  document.addEventListener('click', closeModelMenu);
+  document.getElementById('pframe').addEventListener('load', () => {
+    lastCoords = { position: { x: 0, y: 2.4, z: 5.5 }, target: { x: 0, y: 0, z: 0 } };
+    updateHud();
+    postOrbit();
+  });
+  renderSessions();
+  loadDefaultScene();
   saveState();
 </script>
 </body>
